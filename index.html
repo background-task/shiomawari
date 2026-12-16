@@ -1,48 +1,241 @@
+
 <!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b46">
-<title>旧暦・潮回り・月齢 早見表</title>
+<title>今日の潮回り・旧暦・月齢</title>
+
 <style>
-:root{color-scheme:light;--navy:#102b46;--blue:#eaf3fb;--line:#d9e2ec;--ink:#172536;--muted:#607184}
+:root{
+  color-scheme:light;
+  --navy:#102b46;
+  --blue:#eaf3fb;
+  --line:#d9e2ec;
+  --ink:#172536;
+  --muted:#607184;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fa;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
-header{background:linear-gradient(135deg,#102b46,#24577b);color:white;padding:25px 18px 22px}
+body{
+  margin:0;
+  background:#f3f6fa;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,
+  "Hiragino Sans","Noto Sans JP",sans-serif;
+}
+header{
+  background:linear-gradient(135deg,#102b46,#24577b);
+  color:white;
+  padding:25px 18px 22px;
+}
 header h1{font-size:21px;margin:0 0 7px}
 header p{font-size:13px;opacity:.86;margin:0}
 main{max-width:760px;margin:0 auto;padding:16px}
-.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.6;color:var(--muted)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-input{flex:1;min-width:150px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;background:white}
-button{border:0;border-radius:9px;padding:10px 13px;background:var(--navy);color:white;font-size:14px}
-.table-wrap{overflow:hidden;background:white;border:1px solid var(--line);border-radius:12px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{background:#e8eff6;color:#34485d;font-weight:650;font-size:12px;text-align:left;padding:11px 9px;white-space:nowrap}
-td{padding:10px 9px;border-top:1px solid #edf1f5;white-space:nowrap}
+
+/* 今日の自動計算 */
+.today-box{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:14px;
+  text-align:center;
+}
+.today-title{
+  font-size:14px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.today-date{
+  font-size:14px;
+  color:var(--muted);
+}
+.tide-name{
+  font-size:38px;
+  font-weight:800;
+  color:#245f85;
+  margin:10px 0;
+}
+.lunar-date{
+  font-size:19px;
+  font-weight:700;
+}
+.moon-info{
+  font-size:14px;
+  color:var(--muted);
+  margin-top:9px;
+}
+.phase-label{
+  display:inline-block;
+  background:#eaf3fb;
+  color:#24577b;
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:13px;
+  margin-top:12px;
+}
+.date-tools{
+  display:flex;
+  gap:8px;
+  margin-top:16px;
+}
+input{
+  flex:1;
+  min-width:0;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  font-size:15px;
+  background:white;
+}
+button{
+  border:0;
+  border-radius:9px;
+  padding:10px 13px;
+  background:var(--navy);
+  color:white;
+  font-size:14px;
+}
+.status{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:12px;
+  line-height:1.5;
+}
+.note{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  margin-bottom:14px;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.tools{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:0 0 12px;
+}
+.tools input{min-width:150px}
+.table-wrap{
+  overflow:hidden;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+th{
+  background:#e8eff6;
+  color:#34485d;
+  font-weight:650;
+  font-size:12px;
+  text-align:left;
+  padding:11px 9px;
+  white-space:nowrap;
+}
+td{
+  padding:10px 9px;
+  border-top:1px solid #edf1f5;
+  white-space:nowrap;
+}
 tbody tr:nth-child(even){background:#fafbfd}
 tbody tr.today{background:#fff5d9}
 td:first-child{font-weight:700}
-.phase{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf3f8;font-size:12px}
-footer{font-size:11px;color:#748294;text-align:center;padding:18px 4px 28px}
-@media(max-width:420px){main{padding:12px}table{font-size:13px}th,td{padding:9px 6px}.phase{padding:3px 6px}}
+.phase{
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:20px;
+  background:#edf3f8;
+  font-size:12px;
+}
+footer{
+  font-size:11px;
+  color:#748294;
+  text-align:center;
+  padding:18px 4px 28px;
+}
+@media(max-width:420px){
+  main{padding:12px}
+  table{font-size:13px}
+  th,td{padding:9px 6px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1>🌙 旧暦・潮回り・月齢 早見表</h1>
-  <p>旧暦の日付から、潮回りと月の状態をざっくり確認</p>
+  <h1>🌙 今日の潮回り・旧暦・月齢</h1>
+  <p>日付から旧暦と潮回りの目安を自動表示</p>
 </header>
+
 <main>
-  <div class="note">※ 月齢は目安です。実際の月齢・潮回りは年や月、地域によってずれます。釣行や船の判断には、現地の潮汐表・気象情報も確認してください。</div>
+
+  <!-- 自動計算エリア -->
+  <section class="today-box">
+    <div class="today-title">🌊 今日の潮回り</div>
+
+    <div class="today-date" id="solarDate">
+      読み込み中...
+    </div>
+
+    <div class="tide-name" id="tideName">---</div>
+
+    <div class="lunar-date" id="lunarDate">
+      旧暦 --月 --日
+    </div>
+
+    <div class="moon-info" id="moonInfo">
+      月齢 --
+    </div>
+
+    <div class="phase-label" id="moonPhase">
+      月の状態 --
+    </div>
+
+    <div class="date-tools">
+      <input type="date" id="dateInput" aria-label="日付を選択">
+      <button id="todayButton" type="button">今日</button>
+    </div>
+
+    <div class="status" id="status">
+      暦データを取得しています...
+    </div>
+  </section>
+
+  <div class="note">
+    ※潮回りは旧暦の日にちから推測した目安です。
+    実際の潮汐は地域や日付によって異なります。
+    釣行前は現地の潮汐表・気象情報も確認してください。
+  </div>
+
+  <!-- 早見表の検索 -->
   <div class="tools">
-    <input id="filter" type="search" placeholder="旧暦の日・潮回り・月の状態で検索" aria-label="表を検索">
+    <input id="filter" type="search"
+      placeholder="旧暦の日・潮回り・月の状態で検索"
+      aria-label="表を検索">
     <button id="reset" type="button">全て表示</button>
   </div>
+
+  <!-- 30日分の早見表 -->
   <div class="table-wrap">
   <table>
-    <thead><tr><th>旧暦</th><th>潮回り</th><th>月齢目安</th><th>月の状態</th></tr></thead>
+    <thead>
+      <tr>
+        <th>旧暦</th>
+        <th>潮回り</th>
+        <th>月齢目安</th>
+        <th>月の状態</th>
+      </tr>
+    </thead>
+
     <tbody id="rows">
       <tr><td>1日</td><td><span class="phase">大潮</span></td><td>0</td><td>新月</td></tr>
       <tr><td>2日</td><td><span class="phase">大潮</span></td><td>1</td><td>三日月前</td></tr>
@@ -77,14 +270,154 @@ footer{font-size:11px;color:#748294;text-align:center;padding:18px 4px 28px}
     </tbody>
   </table>
   </div>
+
 </main>
-<footer>自分用・潮回りの目安表</footer>
+
+<footer>
+  自分用・潮回りの目安表
+</footer>
+
 <script>
-const input=document.getElementById('filter');
-const rows=[...document.querySelectorAll('#rows tr')];
-function filterRows(){const q=input.value.trim().toLowerCase();rows.forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q));}
-input.addEventListener('input',filterRows);
-document.getElementById('reset').addEventListener('click',()=>{input.value='';filterRows();});
+/* 旧暦・月齢データを取得する */
+const API = "https://api.shirugear.com/koyomi/v1/";
+
+const dateInput = document.getElementById("dateInput");
+const rows = [...document.querySelectorAll("#rows tr")];
+
+const cache = {};
+
+function localDateString(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+/* 旧暦の日にちから潮回りを探す */
+function findTide(day){
+  const row = rows.find(r => {
+    return parseInt(r.cells[0].textContent) === day;
+  });
+
+  if(!row) return null;
+
+  return {
+    tide: row.cells[1].textContent.trim(),
+    phase: row.cells[3].textContent.trim()
+  };
+}
+
+/* 選択した日付を計算 */
+async function calculate(){
+
+  const selected = dateInput.value;
+  if(!selected) return;
+
+  const year = selected.slice(0,4);
+
+  document.getElementById("status").textContent =
+    "暦データを取得しています...";
+
+  document.getElementById("tideName").textContent = "...";
+
+  try{
+
+    /* 年ごとのデータを取得。取得済みなら再利用 */
+    if(!cache[year]){
+      const response = await fetch(API + year + ".json");
+
+      if(!response.ok){
+        throw new Error("データ取得失敗");
+      }
+
+      cache[year] = await response.json();
+    }
+
+    const data = cache[year].days.find(d => d.date === selected);
+
+    if(!data){
+      throw new Error("該当日のデータがありません");
+    }
+
+    const lunar = data.lunar;
+    const day = lunar.day;
+    const result = findTide(day);
+
+    /* 西暦 */
+    document.getElementById("solarDate").textContent =
+      `${selected}（${data.weekday}）`;
+
+    /* 旧暦 */
+    document.getElementById("lunarDate").textContent =
+      `旧暦 ${lunar.text}`;
+
+    /* 潮回り */
+    document.getElementById("tideName").textContent =
+      result ? result.tide : "算出不可";
+
+    /* 実際の月齢データ */
+    document.getElementById("moonInfo").textContent =
+      `月齢 ${data.moon_age}`;
+
+    /* 月の状態 */
+    document.getElementById("moonPhase").textContent =
+      result ? result.phase : "早見表の対象外";
+
+    /* 閏月表示 */
+    if(lunar.leap){
+      document.getElementById("lunarDate").textContent += "（閏月）";
+    }
+
+    document.getElementById("status").textContent =
+      "暦データ取得完了";
+
+  }catch(error){
+
+    document.getElementById("tideName").textContent = "取得失敗";
+
+    document.getElementById("lunarDate").textContent =
+      "暦データを取得できません";
+
+    document.getElementById("moonInfo").textContent = "";
+
+    document.getElementById("moonPhase").textContent = "";
+
+    document.getElementById("status").textContent =
+      "通信環境を確認して、もう一度お試しください。";
+  }
+}
+
+/* 日付を選んだら再計算 */
+dateInput.addEventListener("change",calculate);
+
+/* 今日に戻す */
+document.getElementById("todayButton").addEventListener("click",()=>{
+  dateInput.value = localDateString(new Date());
+  calculate();
+});
+
+/* 表の検索 */
+const filter = document.getElementById("filter");
+
+function filterRows(){
+  const q = filter.value.trim().toLowerCase();
+
+  rows.forEach(row=>{
+    row.hidden = !row.textContent.toLowerCase().includes(q);
+  });
+}
+
+filter.addEventListener("input",filterRows);
+
+document.getElementById("reset").addEventListener("click",()=>{
+  filter.value = "";
+  filterRows();
+});
+
+/* ページを開いたら今日の日付で自動計算 */
+dateInput.value = localDateString(new Date());
+calculate();
+
 </script>
 </body>
 </html>
