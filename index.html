@@ -38,7 +38,7 @@ main{max-width:760px;margin:0 auto;padding:16px}
   background:white;
   border:1px solid var(--line);
   border-radius:14px;
-  padding:18px;
+  padding:20px 18px;
   margin-bottom:14px;
   text-align:center;
 }
@@ -61,16 +61,25 @@ main{max-width:760px;margin:0 auto;padding:16px}
   font-size:19px;
   font-weight:700;
 }
+
+/* 月の表示 */
+.moon-visual{
+  font-size:82px;
+  line-height:1.25;
+  margin-top:12px;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.12));
+}
 .moon-info{
-  font-size:14px;
-  color:var(--muted);
-  margin-top:9px;
+  font-size:21px;
+  font-weight:750;
+  color:var(--ink);
+  margin-top:5px;
 }
 .phase-label{
   display:inline-block;
   background:#eaf3fb;
   color:#24577b;
-  padding:5px 12px;
+  padding:6px 14px;
   border-radius:20px;
   font-size:13px;
   margin-top:12px;
@@ -78,7 +87,7 @@ main{max-width:760px;margin:0 auto;padding:16px}
 .date-tools{
   display:flex;
   gap:8px;
-  margin-top:16px;
+  margin-top:18px;
 }
 input{
   flex:1;
@@ -96,7 +105,9 @@ button{
   background:var(--navy);
   color:white;
   font-size:14px;
+  cursor:pointer;
 }
+button:active{opacity:.75}
 .status{
   font-size:12px;
   color:var(--muted);
@@ -165,6 +176,7 @@ footer{
   main{padding:12px}
   table{font-size:13px}
   th,td{padding:9px 6px}
+  .moon-visual{font-size:72px}
 }
 </style>
 </head>
@@ -180,6 +192,7 @@ footer{
 
   <!-- 自動計算エリア -->
   <section class="today-box">
+
     <div class="today-title">🌊 今日の潮回り</div>
 
     <div class="today-date" id="solarDate">
@@ -192,10 +205,15 @@ footer{
       旧暦 --月 --日
     </div>
 
+    <!-- 月のイラスト -->
+    <div class="moon-visual" id="moonVisual">🌑</div>
+
+    <!-- 月齢 -->
     <div class="moon-info" id="moonInfo">
       月齢 --
     </div>
 
+    <!-- 月の状態 -->
     <div class="phase-label" id="moonPhase">
       月の状態 --
     </div>
@@ -208,12 +226,14 @@ footer{
     <div class="status" id="status">
       暦データを取得しています...
     </div>
+
   </section>
 
   <div class="note">
     ※潮回りは旧暦の日にちから推測した目安です。
     実際の潮汐は地域や日付によって異なります。
     釣行前は現地の潮汐表・気象情報も確認してください。
+    月の絵文字は月齢に基づく概略表示です。
   </div>
 
   <!-- 早見表の検索 -->
@@ -278,7 +298,8 @@ footer{
 </footer>
 
 <script>
-/* 旧暦・月齢データを取得する */
+
+/* 暦データAPI */
 const API = "https://api.shirugear.com/koyomi/v1/";
 
 const dateInput = document.getElementById("dateInput");
@@ -286,6 +307,7 @@ const rows = [...document.querySelectorAll("#rows tr")];
 
 const cache = {};
 
+/* 日付をYYYY-MM-DDにする */
 function localDateString(date){
   const y = date.getFullYear();
   const m = String(date.getMonth()+1).padStart(2,"0");
@@ -307,6 +329,23 @@ function findTide(day){
   };
 }
 
+/* 月齢から月の絵文字を判定 */
+function getMoonEmoji(age){
+
+  const cycle = 29.530588853;
+  age = ((age % cycle) + cycle) % cycle;
+
+  if(age < 1.85) return "🌑";
+  if(age < 7.38) return "🌒";
+  if(age < 11.07) return "🌔";
+  if(age < 14.77) return "🌕";
+  if(age < 18.46) return "🌖";
+  if(age < 22.15) return "🌗";
+  if(age < 27.68) return "🌘";
+
+  return "🌑";
+}
+
 /* 選択した日付を計算 */
 async function calculate(){
 
@@ -324,6 +363,7 @@ async function calculate(){
 
     /* 年ごとのデータを取得。取得済みなら再利用 */
     if(!cache[year]){
+
       const response = await fetch(API + year + ".json");
 
       if(!response.ok){
@@ -355,9 +395,25 @@ async function calculate(){
     document.getElementById("tideName").textContent =
       result ? result.tide : "算出不可";
 
-    /* 実際の月齢データ */
-    document.getElementById("moonInfo").textContent =
-      `月齢 ${data.moon_age}`;
+    /* 月齢と月のイラスト */
+    const moonAge = Number(data.moon_age);
+
+    if(Number.isFinite(moonAge)){
+
+      document.getElementById("moonInfo").textContent =
+        `月齢 ${moonAge.toFixed(1)}`;
+
+      document.getElementById("moonVisual").textContent =
+        getMoonEmoji(moonAge);
+
+    }else{
+
+      document.getElementById("moonInfo").textContent =
+        "月齢 --";
+
+      document.getElementById("moonVisual").textContent =
+        "🌑";
+    }
 
     /* 月の状態 */
     document.getElementById("moonPhase").textContent =
@@ -378,12 +434,17 @@ async function calculate(){
     document.getElementById("lunarDate").textContent =
       "暦データを取得できません";
 
-    document.getElementById("moonInfo").textContent = "";
+    document.getElementById("moonInfo").textContent =
+      "月齢 --";
 
-    document.getElementById("moonPhase").textContent = "";
+    document.getElementById("moonVisual").textContent =
+      "🌑";
+
+    document.getElementById("moonPhase").textContent =
+      "月の状態 --";
 
     document.getElementById("status").textContent =
-      "通信環境を確認して、もう一度お試しください。";
+      "通信環境または暦データを確認してください。";
   }
 }
 
